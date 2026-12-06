@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>파동의 중첩 · 물리 교실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수업 시간 칠판 옆 화면 — 차분하고 또렷하게, 교과서 그림 그대로
+   IDEA: 교과서 문제 그림이 살아 움직이는 판서 화면
+   PICTURE: 두 파동(파랑·주황)과 합성파(검정 굵은 선), P점 변위가 실시간으로
+   COLOUR and TYPE: 종이 흰색 바탕, 교과서 파랑·주황 화살표색, 먹색 합성파 / Noto Sans KR
+   LAYOUT: 위 큰 무대 + 조작 막대, 아래 P의 변위-시간 그래프와 문제 4개 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#13151b);--panel:light-dark(#ffffff,#1c1f27);--ink:light-dark(#17181c,#eef0f4);--soft:light-dark(#6b6e76,#9aa0ab);--line:light-dark(#dcd9d0,#343844);--blue:light-dark(#1f6fb5,#6fb3ff);--red:light-dark(#e0502f,#ff8a6e);--hl:light-dark(#fff1c9,#3a3320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;font-weight:700}
+.sub{color:var(--soft);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sw{position:absolute;width:0;height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<span class="sw" id="cInk" style="color:var(--ink)"></span><span class="sw" id="cSoft" style="color:var(--soft)"></span><span class="sw" id="cLine" style="color:var(--line)"></span><span class="sw" id="cBlue" style="color:var(--blue)"></span><span class="sw" id="cRed" style="color:var(--red)"></span><span class="sw" id="cBg" style="color:var(--panel)"></span>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px);max-width:1240px;margin:0 auto}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.crumb{color:var(--soft);font-size:14px}
+.vid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:0}
+@media(max-width:860px){.vid{grid-template-columns:minmax(0,1fr)}}
+.vid video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000;display:block}
+.vid h2{font-size:20px;margin:0 0 8px}.vid p{margin:0 0 10px;color:var(--soft)}
+.vid ol{margin:0;padding-left:1.2em}.vid li{margin:4px 0}
+</style>
+<nav class="top"><a href="../index.html">← 물리 교실 홈</a><span class="crumb">물리학 › 파동 › 파동의 중첩</span></nav>
+<section class="band vid">
+  <video controls preload="metadata" poster="../media/wave-poster.jpg" src="../media/wave-superposition-voice.mp4"></video>
+  <div>
+    <h2>영상으로 보기 (음성 설명 · 1분 43초)</h2>
+    <p>두 파동이 서로 반대 방향으로 진행할 때, P점의 변위가 1초마다 어떻게 바뀌는지 따라가 봅니다.</p>
+    <ol><li>P에는 먼저 파란 파동만 와 있어요.</li><li>2초에 빨간 파동이 도착하면 두 변위가 더해집니다.</li><li>3초에 (−2) + (−2) = −4 m.</li><li>4초 동안 이동 거리 12 m.</li></ol>
+    <p style="margin-top:10px">아래 애니메이션은 직접 멈추고 돌려 보며 확인할 수 있어요.</p>
+  </div>
+</section>
+<style>
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;padding-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig{position:relative;height:clamp(300px,42vw,460px)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.clock{position:absolute;left:16px;top:12px;font-weight:900;font-size:clamp(22px,3vw,34px);font-variant-numeric:tabular-nums;pointer-events:none}
+.cap{margin:0;padding:12px 16px;border-top:1px solid var(--line);background:var(--hl);font-size:16px;min-height:3.4em}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.play{width:52px;height:44px;border-radius:10px;border:0;background:var(--ink);color:var(--panel);font-size:20px;font-weight:900}
+.range{flex:1 1 220px;display:flex;align-items:center;gap:8px}
+.range input{width:100%;height:44px;accent-color:var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.tog{height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:15px}
+.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.grp{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+</style>
+<section class="band">
+  <div class="head">
+    <div>
+      <h1>직접 움직여 보기: 두 파동이 만나면 P는?</h1>
+      <p class="sub">주기 4초, 파장 4 m인 두 파동이 서로 반대 방향으로 진행합니다.</p>
+    </div>
+    <div class="legend"><span><i style="border-color:var(--red)"></i>왼쪽 파동 (→)</span><span><i style="border-color:var(--blue)"></i>오른쪽 파동 (←)</span><span><i style="border-color:var(--ink);border-top-width:4px"></i>합성파 (실제 매질)</span></div>
+  </div>
+  <div class="stage">
+    <div class="fig"><canvas id="cv"></canvas><div class="clock" id="clock">t = 0.00 s</div></div>
+    <p class="cap" id="cap"></p>
+    <div class="ctrl">
+      <button class="play" id="play" aria-label="재생">▶</button>
+      <div class="range"><input id="tr" type="range" min="0" max="14" step="0.01" value="0" aria-label="시간"></div>
+      <div class="seg" id="jumps" aria-label="시각으로 이동"></div>
+    </div>
+    <div class="ctrl">
+      <div class="grp">속도 <div class="seg" id="spd"></div></div>
+      <button class="tog" id="tStop" aria-pressed="true">1초마다 멈춤</button>
+      <button class="tog" id="tComp" aria-pressed="true">각 파동 보기</button>
+      <button class="tog" id="tLam" aria-pressed="false">파장 표시</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding-top:0}
+@media(max-width:860px){.lower{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fig2{position:relative;height:250px}
+.fig2>canvas{position:absolute;inset:0;width:100%;height:100%}
+.meter{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-top:10px}
+.meter b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter span{color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.now td{background:var(--hl)}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0;padding-top:0}
+.q p{margin:0 0 8px}
+.qn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:700;margin-right:6px}
+.qb{display:flex;flex-wrap:wrap;gap:8px}
+.qb button{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:15px}
+.ans{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--hl);display:none}
+.ans.on{display:block}
+.ans b{font-size:18px}
+</style>
+<section class="band lower">
+  <div class="card">
+    <h2>P점(x = 6 m)의 변위–시간 그래프</h2>
+    <div class="fig2"><canvas id="cv2"></canvas></div>
+    <div class="meter"><b id="dist">0.00 m</b><span>지금까지 P에서 매질이 움직인 거리</span></div>
+    <table><thead><tr><th>시각</th><th>왼쪽 파동</th><th>오른쪽 파동</th><th>합성 변위</th><th>이동 거리</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>수업 문제</h2>
+    <div id="qs"></div>
+  </div>
+</section>
+
+<script>
+{
+const T=4,LAM=4,A=2,TMAX=14;
+const yL=(x,t)=>(x<=4+t)?A*Math.sin(Math.PI*(x-t)/2):0;
+const yR=(x,t)=>(x>=6-t)?A*Math.sin(Math.PI*(x+t-6)/2):0;
+const yP=t=>yL(6,t)+yR(6,t);
+const r=v=>Math.abs(v)<1e-9?0:Math.round(v*100)/100;
+
+const DT=0.001,N=Math.round(TMAX/DT);
+const dist=new Float64Array(N+1);
+for(let i=1;i<=N;i++)dist[i]=dist[i-1]+Math.abs(yP(i*DT)-yP((i-1)*DT));
+const distAt=t=>dist[Math.max(0,Math.min(N,Math.round(t/DT)))];
+
+let stopAt=null,t=0,playing=false,speed=1,stops=true,comp=true,lam=false,last=0;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cv2=$('cv2'),tr=$('tr');
+let C={};
+function colors(){for(const k of['Ink','Soft','Line','Blue','Red','Bg'])C[k]=getComputedStyle($('c'+k)).color}
+
+function fit(c){const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,W,H]}
+
+function arrow(g,x1,y,x2,col){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(x1,y);g.lineTo(x2-(x2>x1?8:-8),y);g.stroke();const s=x2>x1?1:-1;g.beginPath();g.moveTo(x2,y);g.lineTo(x2-14*s,y-8);g.lineTo(x2-14*s,y+8);g.closePath();g.fill()}
+
+function draw(){
+  const[g,W,H]=fit(cv);g.clearRect(0,0,W,H);
+  const narrow=W<520,x0=-1.5,x1=11.5,padL=narrow?30:44,padR=narrow?10:20,padT=58,padB=34;
+  const X=x=>padL+(x-x0)/(x1-x0)*(W-padL-padR);
+  const Y=y=>padT+(4.6-y)/9.2*(H-padT-padB);
+  g.font='13px "Noto Sans KR",sans-serif';g.textBaseline='middle';
+  g.strokeStyle=C.Line;g.lineWidth=1;g.setLineDash([3,4]);
+  for(let x=-1;x<=11;x++){g.beginPath();g.moveTo(X(x),Y(4.4));g.lineTo(X(x),Y(-4.4));g.stroke()}
+  for(const y of[-4,-2,2,4]){g.beginPath();g.moveTo(X(x0),Y(y));g.lineTo(X(x1),Y(y));g.stroke()}
+  g.setLineDash([]);
+  g.strokeStyle=C.Soft;g.beginPath();g.moveTo(X(x0),Y(0));g.lineTo(X(x1),Y(0));g.stroke();
+  g.beginPath();g.moveTo(X(0),Y(4.5));g.lineTo(X(0),Y(-4.5));g.stroke();
+  g.fillStyle=C.Soft;g.textAlign='center';
+  for(let x=0;x<=10;x+=2)g.fillText(x,X(x)+(x?0:-8),H-padB+16);
+  if(!narrow)g.fillText('위치(m)',X(x1)-26,H-padB+16);
+  g.textAlign='right';for(const y of[-4,-2,2,4])g.fillText(y,X(0)-6,Y(y));
+  // components
+  const seg=(f,a,b,col,dash,w)=>{a=Math.max(a,x0);b=Math.min(b,x1);if(b<=a)return;g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.beginPath();for(let i=0;i<=200;i++){const x=a+(b-a)*i/200,py=Y(f(x,t));i?g.lineTo(X(x),py):g.moveTo(X(x),py)}g.stroke();g.setLineDash([])};
+  seg((x,tt)=>yL(x,tt)+yR(x,tt),x0,x1,C.Ink,[],4);
+  if(comp){seg(yL,x0,4+t,C.Red,[8,6],2.5);seg(yR,6-t,x1,C.Blue,[8,6],2.5)}
+  for(const[xf,cf]of[[4+t,C.Red],[6-t,C.Blue]])if(xf>x0&&xf<x1){g.fillStyle=cf;g.beginPath();g.arc(X(xf),Y(0),5,0,7);g.fill()}
+  // arrows
+  const ay=Y(4.35),al=Math.min(60,(X(2)-X(0))*0.9);
+  const cl=1.5+t,cr=8.5-t;
+  arrow(g,X(0.5)-al/2+al/2,ay,X(0.5)+al,C.Red);
+  arrow(g,X(10.5),ay,X(10.5)-al-al/2+al/2,C.Blue);
+  g.font='700 13px "Noto Sans KR",sans-serif';g.fillStyle=C.Red;g.textAlign='left';g.fillText('◀ 계속 이어짐',X(x0)+4,padT-36);g.fillStyle=C.Blue;g.textAlign='right';g.fillText('계속 이어짐 ▶',X(x1)-4,padT-36);
+  if(lam){g.strokeStyle=C.Red;g.fillStyle=C.Red;g.lineWidth=1.5;const a=X(t),b=X(4+t),yy=Y(-3);if(b<X(x1)){g.beginPath();g.moveTo(a,yy-6);g.lineTo(a,yy);g.lineTo(b,yy);g.lineTo(b,yy-6);g.stroke();g.textAlign='center';g.fillText('λ = 4 m',(a+b)/2,yy+12)}}
+  // P
+  const p=yP(t),px=X(6),py=Y(p);
+  g.strokeStyle=C.Red;g.lineWidth=1.5;g.setLineDash([2,3]);g.beginPath();g.moveTo(px,Y(0));g.lineTo(px,py);g.stroke();g.setLineDash([]);
+  g.fillStyle=C.Bg;g.strokeStyle=C.Ink;g.lineWidth=3;g.beginPath();g.arc(px,py,8,0,7);g.fill();g.stroke();
+  g.fillStyle=C.Ink;g.beginPath();g.arc(px,py,3.5,0,7);g.fill();
+  g.font='700 15px "Noto Sans KR",sans-serif';g.textAlign='left';
+  const lbl='P  '+(r(p)>0?'+':'')+r(p).toFixed(2)+' m';
+  const ly=p>=0?py+22:py-22;g.fillText(lbl,px+12,Math.min(Math.max(ly,padT),H-padB-6));
+  $('clock').textContent='t = '+t.toFixed(2)+' s';
+}
+
+function draw2(){
+  const[g,W,H]=fit(cv2);g.clearRect(0,0,W,H);
+  const padL=34,padR=12,padT=12,padB=26,X=s=>padL+s/TMAX*(W-padL-padR),Y=y=>padT+(4.6-y)/9.2*(H-padT-padB);
+  g.font='12px "Noto Sans KR",sans-serif';g.textBaseline='middle';
+  g.fillStyle=C.Line;g.globalAlpha=.35;g.fillRect(X(0),padT,X(4)-X(0),H-padT-padB);g.globalAlpha=1;
+  g.strokeStyle=C.Line;g.setLineDash([3,4]);g.lineWidth=1;
+  for(let s=1;s<=TMAX;s++){g.beginPath();g.moveTo(X(s),Y(4.5));g.lineTo(X(s),Y(-4.5));g.stroke()}
+  for(const y of[-4,-2,2,4]){g.beginPath();g.moveTo(X(0),Y(y));g.lineTo(X(TMAX),Y(y));g.stroke()}
+  g.setLineDash([]);g.strokeStyle=C.Soft;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(TMAX),Y(0));g.stroke();
+  g.fillStyle=C.Soft;g.textAlign='center';for(let s=0;s<=TMAX;s+=2)g.fillText(s,X(s),H-padB+14);
+  g.textAlign='right';for(const y of[-4,-2,0,2,4])g.fillText(y,padL-6,Y(y));
+  const curve=(a,b,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(let i=0;i<=300;i++){const s=a+(b-a)*i/300;i?g.lineTo(X(s),Y(yP(s))):g.moveTo(X(s),Y(yP(s)))}g.stroke()};
+  g.globalAlpha=.25;curve(0,TMAX,C.Ink,2);g.globalAlpha=1;
+  if(t>0)curve(0,t,C.Ink,3);
+  g.fillStyle=C.Red;g.beginPath();g.arc(X(t),Y(yP(t)),6,0,7);g.fill();
+  g.fillStyle=C.Soft;g.textAlign='left';g.textAlign='left';g.fillText('0~4초 (문제 구간)',X(0)+6,Y(4.2));
+}
+
+const rows=[0,1,2,3,4];
+function table(){
+  const cur=rows.find(s=>Math.abs(t-s)<0.005);
+  $('tb').innerHTML=rows.map(s=>{const show=t>=s-0.005;const f=v=>show?((r(v)>0?'+':'')+r(v)):'·';return`<tr class="${s===cur?'now':''}"><td>${s} s</td><td>${f(yL(6,s))}</td><td>${f(yR(6,s))}</td><td><b>${f(yP(s))}</b></td><td>${show?r(distAt(s))+' m':'·'}</td></tr>`}).join('');
+  $('dist').textContent=distAt(t).toFixed(2)+' m';
+}
+
+const caps=[
+ [1,'두 파동은 그림 밖에서도 계속 이어져 있어요. 파란 파동의 앞부분은 이미 P에 와 있고, 빨간 파동은 아직 도착 전이라 P는 파란 파동만 따라 0 → +2 m로 올라갑니다.'],
+ [2,'P가 +2 m에서 다시 0으로 내려옵니다. 빨간 파동의 앞부분은 초속 1 m로 다가오는 중이에요.'],
+ [3,'t = 2 s, 빨간 파동이 P에 도착! 이제 두 파동의 변위가 더해집니다. 두 파동 모두 아래로 향하므로 보강 중첩, P는 0 → −4 m.'],
+ [4,'t = 3 s에 두 골이 만나 (−2) + (−2) = −4 m. 이후 다시 0으로 돌아옵니다.'],
+ [1/0,'4초 동안 P의 이동 거리는 2 + 2 + 4 + 4 = 12 m. 계속 보면 두 파동이 겹친 구간에 정상파가 생기고, P(x = 6 m)는 배가 되어 진폭 4 m로 진동해요.']];
+function caption(){
+  let txt;for(const[e,s]of caps){if(t<e-0.005||e===1/0){txt=s;break}}
+  if(Math.abs(t-4)<0.005)txt=caps[4][1];
+  $('cap').textContent=txt;
+}
+
+function render(){draw();draw2();table();caption();tr.value=t;$('play').textContent=playing?'❚❚':'▶';$('play').setAttribute('aria-label',playing?'일시정지':'재생')}
+
+function loop(now){
+  if(!playing)return;
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  let nt=t+dt*speed;
+  if(stops){const k=Math.floor(t+1e-6)+1;if(k<=4&&nt>=k){nt=k;playing=false}}
+  if(stopAt!==null&&nt>=stopAt){nt=stopAt;stopAt=null;playing=false}
+  if(nt>=TMAX){nt=TMAX;playing=false}
+  t=nt;render();if(playing)requestAnimationFrame(loop);
+}
+function play(){if(t>=TMAX-0.001)t=0;playing=true;last=performance.now();render();requestAnimationFrame(loop)}
+function pause(){playing=false;render()}
+function go(s){stopAt=null;playing=false;t=s;render()}
+
+$('play').addEventListener('click',()=>playing?pause():play());
+tr.addEventListener('input',()=>{stopAt=null;playing=false;t=+tr.value;render()});
+$('jumps').innerHTML=rows.map(s=>`<button data-t="${s}" aria-label="t = ${s}초로 이동">${s}s</button>`).join('');
+$('jumps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.t)});
+const sp=[0.5,1,2];
+$('spd').innerHTML=sp.map(s=>`<button data-s="${s}" aria-pressed="${s===1}">${s}×</button>`).join('');
+$('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;for(const x of $('spd').children)x.setAttribute('aria-pressed',x===b)});
+const tog=(id,fn)=>$(id).addEventListener('click',()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);fn(v);render()});
+tog('tStop',v=>stops=v);tog('tComp',v=>comp=v);tog('tLam',v=>lam=v);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!==' ')return;if(e.key===' '){e.preventDefault();playing?pause():play()}else if(e.key==='ArrowRight'){go(Math.min(TMAX,+(t+0.1).toFixed(2)))}else if(e.key==='ArrowLeft'){go(Math.max(0,+(t-0.1).toFixed(2)))}});
+
+const Q=[
+ ['두 파동의 진동수는 ( &nbsp;&nbsp; ) Hz이다.','<b>1/4 Hz</b> — 진동수는 주기의 역수: f = 1/T = 1/4 s = 0.25 Hz',null,'파장 보기',()=>{lam=true;$('tLam').setAttribute('aria-pressed',true);go(0)}],
+ ['두 파동의 속력은 ( &nbsp;&nbsp; ) m/s이다.','<b>1 m/s</b> — 그림에서 파장 λ = 4 m, 속력 v = λ/T = 4 m ÷ 4 s = 1 m/s. 애니메이션에서 파동의 앞부분이 1초에 한 칸(1 m)씩 움직이는 것을 확인하세요.',null,'1초 재생',()=>{go(0);stops=true;$('tStop').setAttribute('aria-pressed',true);play()}],
+ ['3초일 때 P에서 파동의 변위는 ( &nbsp;&nbsp; ) m이다.','<b>−4 m</b> — t = 3 s에 왼쪽 파동 −2 m, 오른쪽 파동 −2 m. 중첩 원리에 따라 합성 변위 = (−2) + (−2) = −4 m',3,'t = 3 s 보기'],
+ ['0초에서 4초까지 P에서 매질의 이동 거리는 ( &nbsp;&nbsp; ) m이다.','<b>12 m</b> — P의 합성 변위: 0 → +2 → 0 → −4 → 0. 움직인 거리 = 2 + 2 + 4 + 4 = 12 m. (t = 2 s 전에는 파란 파동만, 그 뒤로는 두 파동이 함께 작용)',null,'0→4초 재생',()=>{go(0);stops=false;$('tStop').setAttribute('aria-pressed',false);play();stopAt=4}]];
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><p><span class="qn">${i+1}</span>${q[0]}</p><div class="qb"><button data-a="${i}">정답 보기</button><button data-g="${i}">${q[3]}</button></div><p class="ans" id="a${i}">${q[1]}</p></div>`).join('');
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a!==undefined){const a=$('a'+b.dataset.a),on=a.classList.toggle('on');b.textContent=on?'정답 숨기기':'정답 보기'}
+  else{const q=Q[+b.dataset.g];if(q[4])q[4]();else go(q[2])}});
+
+colors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();render()});
+new MutationObserver(()=>{colors();render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const ro=new ResizeObserver(()=>render());ro.observe(cv);ro.observe(cv2);
+document.fonts&&document.fonts.ready.then(render);
+render();
+}
+</script>
+</body>
+</html>

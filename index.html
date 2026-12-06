@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물리 교실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 고등학교 물리 선생님의 수업 자료실 — 친절하고 또렷하게, 교과서처럼 정돈
+   IDEA: 실험 노트 한 장 위에 파동이 실제로 움직이는 표지
+   PICTURE: 두 파동(빨강·파랑)이 만나 합성파(먹색)를 만드는 살아 있는 그림
+   COLOUR and TYPE: 종이 흰 바탕, 먹색 글자, 빨강·파랑은 자료 속 두 파동색 그대로 / Noto Sans KR
+   LAYOUT: 표지(제목+파동 그림) → 새 자료 → 단원별 자료실 → 수업 활용법 → 소개 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#13151b);--panel:light-dark(#ffffff,#1c1f27);--ink:light-dark(#17181c,#eef0f4);--soft:light-dark(#62656d,#9aa0ab);--line:light-dark(#dedbd2,#343844);--red:light-dark(#d9452a,#ff8a6e);--blue:light-dark(#1f6fb5,#6fb3ff);--hl:light-dark(#fff1c9,#3a3320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+h1,h2,h3{text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:900;margin-bottom:6px}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:18px;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.logo svg{flex:none}
+.links{display:flex;flex-wrap:wrap;gap:0 18px}
+.links a{text-decoration:none;color:var(--soft);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.links a:hover{color:var(--ink)}
+</style>
+<header class="wrap nav">
+  <a class="logo" href="#top"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M1 10 Q5.5 0 10 10 T19 10" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/><path d="M15 10 Q19.5 20 24 10 T33 10" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/></svg>OOO 선생님의 물리 교실</a>
+  <nav class="links"><a href="#new">새 자료</a><a href="#library">자료실</a><a href="#howto">활용법</a><a href="#about">소개</a></nav>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.08;font-weight:900}
+.hero p{font-size:17px;color:var(--soft);max-width:34em;margin:14px 0 22px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--ink);color:var(--panel)}
+.stage{position:relative;aspect-ratio:16/10;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .tag{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--soft)}
+</style>
+<section class="wrap hero" id="top">
+  <div>
+    <h1>보이지 않는 물리를 움직이는 그림으로</h1>
+    <p>수업 시간에 다룬 문제를 애니메이션과 영상으로 다시 볼 수 있는 자료실입니다. 멈추고, 돌려 보고, 직접 확인해 보세요.</p>
+    <div class="cta"><a class="btn main" href="materials/wave-superposition.html">새 자료: 파동의 중첩</a><a class="btn" href="#library">자료실 둘러보기</a></div>
+  </div>
+  <div class="stage"><canvas id="hero" aria-label="두 파동이 만나 정상파를 만드는 애니메이션"></canvas><span class="tag">빨강 → ← 파랑, 검정은 두 파동의 합</span></div>
+</section>
+
+<style>
+.band{padding-block:clamp(28px,4vw,56px);border-top:1px solid var(--line)}
+.lead{color:var(--soft);margin:0 0 20px}
+.feat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+@media(max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat video{width:100%;display:block;border-radius:12px;background:#000}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--hl);margin-bottom:8px}
+.feat h3{font-size:24px;line-height:1.2;margin-bottom:8px}
+.feat p{margin:0 0 12px;color:var(--soft)}
+.has{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
+.has li{display:flex;gap:10px;align-items:baseline}
+.has li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);transform:translateY(-1px)}
+.has li:nth-child(2)::before{background:var(--blue)}.has li:nth-child(3)::before{background:var(--ink)}
+</style>
+<section class="wrap band" id="new">
+  <h2>새로 올라온 자료</h2>
+  <p class="lead">물리학 · 파동 단원</p>
+  <article class="feat">
+    <video controls preload="metadata" poster="media/wave-poster.jpg" src="media/wave-superposition-voice.mp4"></video>
+    <div>
+      <span class="chip">파동의 중첩과 간섭</span>
+      <h3>두 파동이 만나면 P는 어떻게 움직일까?</h3>
+      <p>주기 4초, 파장 4 m인 두 파동이 서로 반대 방향으로 진행합니다. P점의 변위와 이동 거리를 1초씩 따라가며 중첩 원리를 확인해요.</p>
+      <ul class="has"><li>음성 설명 영상 1분 43초 (자막 포함)</li><li>직접 멈추고 돌려 보는 애니메이션</li><li>수업 문제 4개와 풀이</li></ul>
+      <a class="btn main" href="materials/wave-superposition.html">자료 열기</a>
+    </div>
+  </article>
+</section>
+
+<style>
+.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.units{grid-template-columns:minmax(0,1fr)}}
+.unit{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.unit h3{font-size:19px;margin-bottom:4px}
+.unit .n{font-size:14px;color:var(--soft);margin:0 0 12px}
+.unit ul{list-style:none;margin:0;padding:0}
+.unit li a{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;padding:6px 12px;border-radius:10px;background:var(--hl);text-decoration:none;font-weight:700}
+.unit li a span{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}
+.empty{font-size:14px;color:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center}
+</style>
+<section class="wrap band" id="library">
+  <h2>단원별 자료실</h2>
+  <p class="lead">고등학교 물리학 단원 순서로 정리했어요.</p>
+  <div class="units">
+    <div class="unit"><h3>Ⅰ. 역학과 에너지</h3><p class="n">자료 0개</p><div class="empty">곧 올라올 예정이에요</div></div>
+    <div class="unit"><h3>Ⅱ. 물질과 전자기장</h3><p class="n">자료 0개</p><div class="empty">곧 올라올 예정이에요</div></div>
+    <div class="unit"><h3>Ⅲ. 파동과 정보 통신</h3><p class="n">자료 1개</p><ul><li><a href="materials/wave-superposition.html">파동의 중첩 <span>영상 · 애니메이션 · 문제</span></a></li></ul></div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.step h3{font-size:18px;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.step h3 i{font-style:normal;flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:15px}
+.step p{margin:0;color:var(--soft)}
+</style>
+<section class="wrap band" id="howto">
+  <h2>이렇게 활용하세요</h2>
+  <p class="lead">자료마다 영상, 애니메이션, 문제가 함께 들어 있어요.</p>
+  <div class="steps">
+    <div class="step"><h3><i style="background:var(--red)">1</i>영상으로 흐름 잡기</h3><p>먼저 설명 영상을 끝까지 보며 무엇이 일어나는지 큰 그림을 봅니다.</p></div>
+    <div class="step"><h3><i style="background:var(--blue)">2</i>직접 멈춰 보기</h3><p>애니메이션을 1초씩 멈추며 다음 순간을 먼저 예상한 뒤 확인해 보세요.</p></div>
+    <div class="step"><h3><i style="background:var(--ink);color:var(--panel)">3</i>문제로 확인하기</h3><p>수업 문제를 스스로 풀고, 정답 보기를 눌러 풀이와 비교합니다.</p></div>
+  </div>
+</section>
+
+<style>
+.about{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:600px){.about{grid-template-columns:minmax(0,1fr)}}
+.avatar{width:120px;height:120px;border-radius:50%;background:var(--hl);display:grid;place-items:center;border:1px solid var(--line)}
+.about p{margin:4px 0;color:var(--soft)}
+.about b{color:var(--ink);font-size:20px}
+footer{padding-block:28px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section class="wrap band" id="about">
+  <div class="about">
+    <div class="avatar" aria-hidden="true"><svg width="64" height="40" viewBox="0 0 34 20"><path d="M1 10 Q5.5 0 10 10 T19 10" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/><path d="M15 10 Q19.5 20 24 10 T33 10" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div>
+      <b>OOO 선생님</b>
+      <p>OO고등학교 물리 교사</p>
+      <p>물리 현상을 눈으로 보고 손으로 움직여 볼 수 있는 수업 자료를 만들고 있습니다.</p>
+    </div>
+  </div>
+</section>
+<footer class="wrap">© OOO 선생님의 물리 교실 · 수업용 자료</footer>
+
+<script>
+{
+const cv=document.getElementById('hero');
+const sw=n=>{const e=document.createElement('span');e.style.color=`var(--${n})`;e.style.display='none';document.body.appendChild(e);return e};
+const S={ink:sw('ink'),red:sw('red'),blue:sw('blue'),line:sw('line')};
+let C={};const colors=()=>{for(const k in S)C[k]=getComputedStyle(S[k]).color};colors();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0=performance.now();
+function draw(now){
+  const d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const cyc=16,t=reduce?3:((now-t0)/1000*1.2)%cyc;
+  const x0=-1,x1=11,X=x=>(x-x0)/(x1-x0)*W,A=H*0.13,Y=y=>H*0.5-y*A;
+  const yL=x=>x<=4+t?Math.sin(Math.PI*(x-t)/2):0, yR=x=>x>=6-t?Math.sin(Math.PI*(x+t-6)/2):0;
+  g.strokeStyle=C.line;g.lineWidth=1;g.setLineDash([3,5]);
+  for(let x=0;x<=10;x++){g.beginPath();g.moveTo(X(x),H*0.12);g.lineTo(X(x),H*0.88);g.stroke()}
+  g.setLineDash([]);g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
+  const line=(f,col,w,dash,a=x0,b=x1)=>{if(b<=a)return;g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.beginPath();for(let i=0;i<=300;i++){const x=a+(b-a)*i/300;i?g.lineTo(X(x),Y(f(x))):g.moveTo(X(x),Y(f(x)))}g.stroke();g.setLineDash([])};
+  line(x=>yL(x)+yR(x),C.ink,4,[]);
+  line(yL,C.red,2.5,[9,7],x0,Math.min(x1,4+t));line(yR,C.blue,2.5,[9,7],Math.max(x0,6-t),x1);
+  const p=yL(6)+yR(6);g.fillStyle=C.ink;g.beginPath();g.arc(X(6),Y(p),6,0,7);g.fill();
+  if(!reduce)requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+new MutationObserver(()=>{colors();if(reduce)requestAnimationFrame(draw)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colors);
+}
+</script>
+</body>
+</html>
