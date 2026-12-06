@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단원 자료 · 나눔물리학</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 단원 페이지: materials.js에서 이 단원의 자료를 주제별로 모아 보여 줍니다. 주소 끝 #단원이름 으로 단원을 고릅니다. */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px 0}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:700;background:var(--panel)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.uhead{padding-block:clamp(20px,3vw,40px) 8px}
+.uhead h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;font-weight:900}
+.uhead p{color:var(--soft);margin:8px 0 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;padding:0;list-style:none}
+.toc a{color:var(--blue);font-weight:700;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.topic{padding-top:28px}
+.topic h2{display:flex;gap:10px;align-items:center;font-size:24px;margin-bottom:14px}
+.topic h2::before{content:"";width:6px;height:26px;border-radius:3px;background:linear-gradient(var(--red),var(--blue))}
+</style>
+</head>
+<body>
+<header class="wrap nav">
+  <a class="logo" href="index.html"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M1 10 Q5.5 0 10 10 T19 10" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/><path d="M15 10 Q19.5 20 24 10 T33 10" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/></svg>나눔물리학(충북고)</a>
+  <nav class="links"><a href="index.html">홈</a><a href="index.html#new">새 자료</a><a href="index.html#library">단원별 자료실</a></nav>
+</header>
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="단원"></nav>
+  <section class="uhead"><h1 id="uname">단원 자료</h1><p id="udesc"></p><ul class="toc" id="toc"></ul></section>
+  <div id="list"></div>
+</div>
+<footer class="wrap" style="margin-top:40px">© 나눔물리학(충북고) · 수업용 자료</footer>
+
+<script src="materials.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+const S=window.SITE;
+function show(){
+  if(!S)return;
+  const us=S.units();
+  const id=(location.hash||'').slice(1);
+  const u=us.find(x=>x.id===id)||us[0];
+  if(!u)return;
+  document.title=u.name.replace(/^[ⅠⅡⅢⅣ]+\.\s*/,'')+' · 나눔물리학';
+  document.getElementById('tabs').innerHTML=us.map(x=>`<a href="#${S.esc(x.id)}"${x.id===u.id?' aria-current="page"':''}>${S.esc(x.name)}</a>`).join('');
+  document.getElementById('uname').textContent=u.name;
+  document.getElementById('udesc').textContent=u.desc||'';
+  const list=S.items().filter(m=>m.unit===u.id);
+  const topics=[...new Set(list.map(m=>m.topic||'기타'))];
+  document.getElementById('toc').innerHTML=topics.length>1?topics.map((t,i)=>`<li><a href="#${S.esc(u.id)}" data-t="t${i}">${S.esc(t)}</a></li>`).join(''):'';
+  document.getElementById('list').innerHTML=list.length?topics.map((t,i)=>`<section class="topic" id="t${i}"><h2>${S.esc(t)}</h2>${list.filter(m=>(m.topic||'기타')===t).map(m=>S.card(m,'',false)).join('')}</section>`).join('')
+    :'<div class="empty" style="margin-top:20px">이 단원의 자료는 곧 올라올 예정이에요.</div>';
+  window.scrollTo(0,0);
+}
+document.getElementById('toc').addEventListener('click',e=>{const a=e.target.closest('a[data-t]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.t)?.scrollIntoView({behavior:'smooth'})});
+window.addEventListener('hashchange',show);
+show();
+}
+</script>
+</body>
+</html>
